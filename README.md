@@ -129,7 +129,7 @@ Results on a 0.2 mm black anodized business card with a 60W MOPA module, measure
 
 This is the main reason the tool exists. Every command prints JSON and checks its own result, so an AI coding agent (Claude Code, Codex, Cursor, or anything that can run shell commands) can operate Falcon Design Space from plain-English requests. You say what you want; the agent picks the commands, runs them, reads the results, and reports back.
 
-### What an agent can do
+### *What an agent can do*
 
 | Area | What you can ask for | What the agent uses |
 |---|---|---|
