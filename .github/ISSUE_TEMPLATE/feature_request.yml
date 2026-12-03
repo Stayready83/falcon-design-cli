@@ -1,0 +1,18 @@
+name: Feature request
+description: Ask for a new command, machine support, or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like it to do?
+      description: Describe the task you're trying to automate in Falcon Design Space.
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes:
+      label: Why / how would you use it?
+  - type: input
+    id: setup
+    attributes:
+      label: Your machine and laser module (if relevant)

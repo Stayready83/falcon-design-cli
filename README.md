@@ -187,9 +187,11 @@ The project-file commands don't depend on your screen at all.
 - The `.fds` format was reverse-engineered from one Falcon Design Space version. A future Falcon update could change it, so keep backups (the tool writes `.bak` files).
 - Moving individual shapes, editing text and importing artwork still happen in Falcon itself.
 
-## Contributing
+## Contributing and requests
 
-Pull requests and issues are welcome, especially layout data for other screen sizes, other Falcon machines and modules (rotary, conveyor, diode), and new commands. Keep the safety guard intact: anything that can move or fire the machine must require `--allow-machine`.
+- **Found a bug or want a feature?** [Open an issue](https://github.com/Stayready83/falcon-design-cli/issues/new/choose) using the Bug report or Feature request form.
+- **Want to change the code?** Fork the repo, make your change on a branch, and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Especially welcome: layout data for other screen sizes, other Falcon machines and modules (rotary, conveyor, diode), and new commands. Keep the safety guard intact: anything that can move or fire the machine must require `--allow-machine`.
 
 ## Disclaimer
 

@@ -1,0 +1,28 @@
+name: Bug report
+description: Something doesn't work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, what you got.
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and JSON output
+      description: Paste the exact command and its output. Remove personal paths or names.
+      render: shell
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      description: Windows version, display scaling (e.g. 150%), resolution, Falcon Design Space version, machine + laser module
+    validations: {required: true}
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I tested on a scratch project / scrap material
