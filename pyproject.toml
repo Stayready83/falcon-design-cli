@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "falcon-design-cli"
+version = "0.4.0"
+description = "Command-line control for Creality Falcon Design Space on Windows: project files, GUI automation, OCR verification and safety-guarded laser jobs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = [
+  "pywinauto>=0.6.8,<0.7; sys_platform == 'win32'",
+  "psutil>=5; sys_platform == 'win32'",
+  "Pillow>=9; sys_platform == 'win32'",
+  "pywin32; sys_platform == 'win32'",
+  "winrt-runtime; sys_platform == 'win32'",
+  "winrt-Windows.Media.Ocr; sys_platform == 'win32'",
+  "winrt-Windows.Graphics.Imaging; sys_platform == 'win32'",
+  "winrt-Windows.Storage.Streams; sys_platform == 'win32'",
+  "winrt-Windows.Foundation; sys_platform == 'win32'",
+  "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
+  "winrt-Windows.Globalization; sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/Stayready83/falcon-design-cli"
+
+[project.scripts]
+falcon-cli = "cli_anything.falcon_design_space.cli:main"
+cli-anything-falcon-design-space = "cli_anything.falcon_design_space.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cli_anything*"]
+
+[tool.setuptools.package-data]
+"cli_anything.falcon_design_space" = ["safety.json", "digits.json"]

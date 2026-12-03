@@ -1,0 +1,8 @@
+{
+  "_comment": "Protected zones in LOGICAL pixels (96 dpi); scaled by window DPI at runtime. anchor: tl/tr/bl/br = which window corner x/y are measured from (negative x/y for right/bottom anchors). Clicks/drags inside a zone are refused without --allow-machine. Verify with: screenshot out.png --show-zones",
+  "zones": [
+    {"name": "machine actions (Autofocus / Frame / Go Processing)", "anchor": "br", "x": -345, "y": -175, "w": 345, "h": 175},
+    {"name": "device header (processing height, camera, machine control, device, laser module, connection)", "anchor": "tr", "x": -720, "y": 55, "w": 720, "h": 105}
+  ],
+  "blocked_keys": []
+}

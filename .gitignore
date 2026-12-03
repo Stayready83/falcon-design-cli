@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+*.bak
+*.fds.bak
+# your own projects, camera frames and screenshots
+*.fds
+cam*.jpg
+shots/

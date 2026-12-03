@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="430" fill="#fafafa"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#222">How Falcon Design CLI controls Falcon Design Space</text>
+  <!-- CLI box -->
+  <rect x="30" y="150" width="210" height="130" rx="12" fill="#1f6feb"/>
+  <text x="135" y="195" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">falcon-cli</text>
+  <text x="135" y="222" text-anchor="middle" font-size="14" fill="#dbe8ff">you, a script,</text>
+  <text x="135" y="242" text-anchor="middle" font-size="14" fill="#dbe8ff">or an AI agent</text>
+  <!-- four channels -->
+  <g font-size="14" fill="#222">
+    <rect x="320" y="62" width="300" height="66" rx="10" fill="#e8f5e9" stroke="#43a047"/>
+    <text x="336" y="88" font-weight="700">1. Project file (.fds)</text>
+    <text x="336" y="110" fill="#444">read/write every layer setting, exactly</text>
+    <rect x="320" y="142" width="300" height="66" rx="10" fill="#e3f2fd" stroke="#1e88e5"/>
+    <text x="336" y="168" font-weight="700">2. Keyboard + mouse</text>
+    <text x="336" y="190" fill="#444">open/save, fields, buttons (safety-guarded)</text>
+    <rect x="320" y="222" width="300" height="66" rx="10" fill="#fff3e0" stroke="#fb8c00"/>
+    <text x="336" y="248" font-weight="700">3. Screen reading (Windows OCR)</text>
+    <text x="336" y="270" fill="#444">verify values, find buttons by text</text>
+    <rect x="320" y="302" width="300" height="66" rx="10" fill="#f3e5f5" stroke="#8e24aa"/>
+    <text x="336" y="328" font-weight="700">4. Falcon's own log file</text>
+    <text x="336" y="350" fill="#444">"open finished", job progress, uploads</text>
+  </g>
+  <!-- Falcon box -->
+  <rect x="700" y="150" width="230" height="130" rx="12" fill="#333"/>
+  <text x="815" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Falcon Design Space</text>
+  <text x="815" y="222" text-anchor="middle" font-size="14" fill="#ccc">(Creality, Windows)</text>
+  <text x="815" y="250" text-anchor="middle" font-size="14" fill="#ffb4a8">→ Falcon laser</text>
+  <g stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M240,200 C280,200 280,95 318,95"/>
+    <path d="M240,210 L318,175"/>
+    <path d="M620,175 L698,200"/>
+    <path d="M620,95 C660,95 660,180 698,185"/>
+    <path d="M698,230 L622,255"/>
+    <path d="M698,250 C660,250 660,335 622,335"/>
+    <path d="M318,255 L242,240"/>
+    <path d="M318,335 C280,335 280,262 242,262"/>
+  </g>
+  <text x="480" y="405" text-anchor="middle" font-size="13" fill="#666">Machine actions (Frame, Autofocus, Go Processing, camera) are blocked unless you pass --allow-machine.</text>
+</svg>
