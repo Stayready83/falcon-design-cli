@@ -26,7 +26,7 @@ Falcon Design Space has no API, no plugin system and no command line. This tool 
 | Run many steps at once (fast) | `falcon-cli run "project-set …;;open …;;read layers"` |
 | Make a material test grid | `python examples/make_speed_power_grid.py base.fds grid.fds 85 80` |
 
-Every command prints JSON, so scripts and AI agents can check results without looking at screenshots.
+Every command prints JSON, so scripts and AI agents can check results without looking at screenshots. **With an AI agent you can just say what you want**, for example "run a speed and power test on this card and tell me which settings make white and grey", and it does the steps. See [Letting an AI agent run your laser workflow](#letting-an-ai-agent-run-your-laser-workflow).
 
 ---
 
@@ -122,6 +122,74 @@ Results on a 0.2 mm black anodized business card with a 60W MOPA module, measure
 ![Tone map: low energy gives bright white, more energy gives grey, and 70–85% power at 300–600 mm/s burned through](docs/images/tone-map.png)
 
 **What it showed:** white saturates at low energy (25% at 600–1500 mm/s was brightest). Greys come from *more* energy, by going slower or higher power. Push too far and you cut through the card. Your material and machine will differ, so always run your own grid.
+
+---
+
+## Letting an AI agent run your laser workflow
+
+This is the main reason the tool exists. Every command prints JSON and checks its own result, so an AI coding agent (Claude Code, Codex, Cursor, or anything that can run shell commands) can operate Falcon Design Space from plain-English requests. You say what you want; the agent picks the commands, runs them, reads the results, and reports back.
+
+### What an agent can do
+
+| Area | What you can ask for | What the agent uses |
+|---|---|---|
+| **Settings** | "Make the logo outline dark grey and the name bright white." The agent finds the right layers and writes speed, power, pulse, frequency, line spacing and passes | `project-info`, `project-set`, `apply`, `layer` |
+| **Projects** | "Open the badge file", "save a copy for the test round". Falcon's save prompts are answered for you | `open`, `save`, `project-set --out` |
+| **Placement** | "Centre the design on the card I just put in." The agent measures the material on the camera image and moves the design onto it | `camera`, `project-move` |
+| **Camera** | "Take a picture of the bed and tell me where the card is", "how did the engrave come out?" | `camera --save`, then the agent reads the image |
+| **Test arrays** | "Run a speed × power test on this card." The agent generates a grid where every square is its own layer, places it on the material and runs it after you approve | `make_test_array` / `examples/make_speed_power_grid.py`, `open`, `run-job` |
+| **Analysis** | "Which settings gave the brightest white, and where did it start cutting through?" The agent measures each square's brightness on the camera image and builds a tone map | `camera`, the `.layout.json` written next to each grid |
+| **Running jobs** | "Run it." The agent clicks Go Processing → Start, accepts the lid warning, confirms the upload and follows progress to the end, reporting pauses and alarms | `run-job --allow-machine --follow` (only with your approval) |
+| **Checking** | "Did anything get sent to the laser today?" | `log --uploads` |
+| **Anything else in the GUI** | Clicking a button, filling a field, reading a value off the screen | `find --click`, `click`, `keys`, `field`, `read`, `screenshot` |
+
+### A real session, start to finish
+
+This is how the tone map above was produced. Each step is the request the owner typed; the agent did the rest.
+
+1. *"Size the badge to the black business card and give the words different tones. Take a new image and focus."* The agent ran autofocus, took a camera image, measured the card, scaled and centred the design, and set each layer's settings.
+2. *"Run it, you have permission."* It ran the job and followed it to 100%.
+3. *"It all looks pretty similar. Run a test array, but vary speed and power."* It generated a 6 × 7 speed × power grid, placed it on a new card and ran it.
+4. *"I stopped it, the high power was cutting through."* It recorded where the job stopped and which cells were the problem.
+5. *"Both cards are there, analyze them."* It took a camera image, measured all 84 squares and wrote the tone map and the cut-through limits.
+6. *"New card is in."* It moved the badge onto the new card, applied the measured settings (white, light grey, dark grey) and ran round 2. Result: distinct tones and a clean lanyard slot.
+
+Total typing by the owner: six short messages.
+
+### Setting it up
+
+1. Install the CLI (see [Install](#install)) and keep Falcon Design Space open and visible.
+2. Tell your agent the tool exists and give it your rules. With Claude Code, put this in your `CLAUDE.md`. Other agents have a similar instructions file:
+
+```markdown
+## Laser (Falcon Design Space)
+- Control Falcon with `falcon-cli` (see its README). Prefer project-file commands
+  (project-info / project-set) and `read` over screenshots.
+- NEVER pass --allow-machine, and never start a job, frame, autofocus or move the
+  laser, without my explicit OK for that specific action.
+- An approved job includes clicking through Falcon's own Start / lid warnings.
+- Edit copies, not originals: use --out or a new file name for each test round.
+- Keep notes beside each project (<name>.notes.md): layer meanings, settings tried, results.
+```
+
+3. Ask in plain English. Good starting requests:
+   - "Show me every layer in badge.fds and what it engraves."
+   - "Take a camera picture and tell me where the material is."
+   - "Make a speed and power test grid for this material and show me the plan before running it."
+   - "Look at the finished test and tell me which settings to use for white, grey and dark grey."
+
+### How the agent stays safe
+
+- **Hard guard in the tool:** anything that can move or fire the laser (Autofocus, Frame, Go Processing, camera, the device area and `run-job`) is refused unless `--allow-machine` is passed. A confused agent can't start a job by clicking the wrong place.
+- **Your rules on top:** the agent only passes `--allow-machine` when your rules and your message allow that specific action.
+- **Audit trail:** `falcon-cli log --uploads` lists every job Falcon sent to the machine.
+- **Stay with the machine.** The agent can see the camera image and the job progress, but it can't see smoke or a fire. You can stop the job from the machine or from Falcon at any time, and the agent will notice the pause.
+
+### What it can't do yet
+
+- **Import new artwork (SVG, PNG, DXF):** there's no dedicated command yet. Import in Falcon, save the project, then let the agent take over. *(A good first contribution!)*
+- **Edit text or move individual shapes:** you do this in Falcon. The agent can move the whole design and change any layer's settings.
+- **Layers past the visible rows in the GUI:** `read layers` sees about 7 rows. The file commands handle any number.
 
 ---
 
