@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "falcon-design-cli"
-version = "0.4.0"
+version = "0.4.1"
 description = "Command-line control for Creality Falcon Design Space on Windows: project files, GUI automation, OCR verification and safety-guarded laser jobs."
 readme = "README.md"
 license = { text = "MIT" }

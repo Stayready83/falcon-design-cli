@@ -362,7 +362,12 @@ def progress_since(mark):
             st["progress"] = float(m[-1])
         if "pause engraver: true" in l:
             st["paused"] = True
-        if "deviceState end" in l:
+        # "deviceState end from= A to= B" is logged on EVERY state change, including the job start,
+        # so only count it as the end once progress has been reported and the machine returns to idle (1).
+        ds = re.search(r"deviceState end from= *(\d+) to= *(\d+)", l)
+        if ds and ds.group(2) == "1" and st["progress"] is not None:
+            st["ended"] = True
+        if st["progress"] is not None and st["progress"] >= 100:
             st["ended"] = True
         a = re.search(r'"module\\?":\\?"alarm\\?",\\?"type\\?":(\d+),\\?"code\\?":\\?"(\d+)', l)
         if a and a.group(1) != "0":

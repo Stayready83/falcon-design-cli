@@ -590,9 +590,11 @@ def run(args):
         keyboard.send_keys("{ESC}")
         click_at(*fast.button_px(window, "go_processing")[:2])
         w_, h_ = fast._size(window)
-        center = (int(w_ * 0.25), int(h_ * 0.3), int(w_ * 0.75), int(h_ * 0.75))
-        if not fast.poll(lambda: fast.find_text(window, "Processing Confirmation", center, exact=False), 10, 0.3):
-            raise ValueError("Processing Confirmation did not appear")
+        # The dialog title sits at ~29% of the window height (measured 2026-12-05), so search from 15%.
+        # Big jobs (hundreds of shapes) take Falcon 20+ s to plan before the dialog appears.
+        center = (int(w_ * 0.2), int(h_ * 0.15), int(w_ * 0.8), int(h_ * 0.8))
+        if not fast.poll(lambda: fast.find_text(window, "Processing Confirmation", center, exact=False), 60, 0.5):
+            raise ValueError("Processing Confirmation did not appear within 60 s")
         click_at(*fast.button_px(window, "start")[:2])
         lid = fast.poll(lambda: fast.find_text(window, "Stop on Lid Open", center, exact=False), 4, 0.3)
         if lid:
