@@ -204,6 +204,9 @@ All commands print JSON. Errors go to stderr as `{"error": "…"}` with exit cod
 | `project-info FILE` | Lists layers (mode, speed mm/s, power %, pulse ns, frequency kHz, line interval, passes, on/off) and shape counts |
 | `project-set FILE --layer NAME [--speed --power --pulse --frequency --interval --passes --output on/off] [--out NEW]` | Writes settings into the file |
 | `project-move FILE DX DY [--out NEW]` | Moves the whole design by DX/DY mm (+Y = up), grouped text included |
+| `project-rotate FILE DEG [--about X Y] [--out NEW]` | Rotates every shape counter-clockwise (as seen on screen) about the design centre or a given pivot |
+| `align-dots BASE OUT --center X Y --diameter D` | Writes a scratch project of 3 tiny dots (top, left, right of a circle). Open it and press Frame: the red frame's sides should touch the object's left, right and top edge (its bottom line runs through the middle). Move the object until they do. `OUT.align.json` records the centre |
+| `align-place DESIGN OUT.align.json [--shift DX DY]` | Centres the design on that aligned object |
 
 **Working with Falcon**
 

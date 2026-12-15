@@ -213,3 +213,99 @@ def translate(path, out, dx_mm, dy_ruler_mm):
                 ot["dy"] -= dy_ruler_mm
     write_chunks(out, chunks)
     return dict(out=str(Path(out).resolve()), shapes_moved=n, dx=dx_mm, dy=dy_ruler_mm)
+
+
+# ---- 3-dot alignment --------------------------------------------------------------
+def _bbox_internal(shape):
+    """(x0, y0, x1, y1) of one shape in internal mm (y down): its points through the full transform
+    (x' = m11 x + m21 y + dx ; y' = m12 x + m22 y + dy), so rotated shapes are measured correctly."""
+    sh = shape["shape"]
+    t = sh["transform"]
+    if sh.get("path"):
+        pts = [(p["p"]["x"], p["p"]["y"]) for p in sh["path"]]
+    else:
+        r = sh["rect"]
+        pts = [(r["x"], r["y"]), (r["x"] + r["w"], r["y"]), (r["x"], r["y"] + r["h"]), (r["x"] + r["w"], r["y"] + r["h"])]
+    xs = [t["m11"] * x + t["m21"] * y + t["dx"] for x, y in pts]
+    ys = [t["m12"] * x + t["m22"] * y + t["dy"] for x, y in pts]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def design_center(path):
+    """Centre of the bounding box of every shape in a project, in ruler mm (+y up)."""
+    boxes = [_bbox_internal(s) for s in read_chunks(path)[1]["shapes"]]
+    if not boxes:
+        raise ValueError("project has no shapes")
+    return ((min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2,
+            WORK_H - (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2)
+
+
+def make_align_dots(base, out, center, diameter, angles=(90, 180, 0), size=0.6):
+    """Write a scratch project holding N tiny dots on a circle (centre in ruler mm, +y up).
+    Frame traces the bounding box of the dots, so with the default angles (top, left, right)
+    the frame's side lines touch the object's left, right and top edge and its bottom line
+    runs through the middle. Move the object until that holds, then `align-place` the design.
+    `base` = any project that has a fill layer and a plain shape to copy from."""
+    import copy
+    import math
+    chunks = read_chunks(base)
+    d = chunks[1]
+    fill_tpl = next(l for l in d["layers"] if l["mode"] == 1)
+    shape_tpl = next(s for s in d["shapes"] if s["shape"]["type"] == "Custom" and "leftupRadius" in s)
+    L = copy.deepcopy(fill_tpl)
+    L["name"] = L["layer"] = "align"
+    L["color"] = L["originalColor"] = "#ff0000"
+    p = L["params"][L["mode"]]
+    p["power"], p["speed"], p["workNum"] = 1, 6000 * 60, 1   # alignment only: 1 % at 6000 mm/s leaves no mark
+    L["output"] = True
+    dots, shapes = [], []
+    for a in angles:
+        x = center[0] + diameter / 2 * math.cos(math.radians(a))
+        y = center[1] + diameter / 2 * math.sin(math.radians(a))
+        shapes.append(_square_shape(shape_tpl, x - size / 2, (WORK_H - y) - size / 2, size, 0))
+        dots.append(dict(angle=a, x=round(x, 3), y=round(y, 3)))
+    d["layers"], d["shapes"] = [L], shapes
+    write_chunks(out, chunks)
+    xs, ys = [q["x"] for q in dots], [q["y"] for q in dots]
+    info = dict(project=str(Path(out).resolve()), center=list(center), diameter=diameter, dots=dots,
+                frame_box=dict(x=[round(min(xs) - size / 2, 2), round(max(xs) + size / 2, 2)],
+                               y=[round(min(ys) - size / 2, 2), round(max(ys) + size / 2, 2)]))
+    Path(str(out) + ".align.json").write_text(json.dumps(info, indent=2))
+    return info
+
+
+def align_place(design, align_json, out=None, shift=(0.0, 0.0)):
+    """Move `design` so the centre of its bounding box sits on the aligned centre (+ optional shift)."""
+    a = json.loads(Path(align_json).read_text())
+    cx, cy = design_center(design)
+    dx, dy = a["center"][0] + shift[0] - cx, a["center"][1] + shift[1] - cy
+    res = translate(design, out or design, dx, dy)
+    res.update(center_before=[round(cx, 3), round(cy, 3)], center_after=[round(cx + dx, 3), round(cy + dy, 3)])
+    return res
+
+
+def rotate(path, out, degrees_ccw, about=None):
+    """Rotate every shape by `degrees_ccw` (counter-clockwise as seen on screen) about `about`
+    = (x, y_ruler) mm, default the centre of the design's bounding box. Edits each shape's transform."""
+    import math
+    chunks = read_chunks(path)
+    cx, cy = about if about else design_center(path)
+    px, py = cx, WORK_H - cy                      # pivot in internal mm (y down)
+    a = math.radians(degrees_ccw)
+    c, s = math.cos(a), math.sin(a)
+    R = ((c, s), (-s, c))                         # y-down coordinates: visual CCW
+    n = 0
+    for sh in chunks[1]["shapes"]:
+        for obj in [sh["shape"]] + [o.get("shape", {}) for o in sh.get("originShapes") or []]:
+            t = obj.get("transform")
+            if not t:
+                continue
+            A = ((t["m11"], t["m21"]), (t["m12"], t["m22"]))          # x' = m11 x + m21 y + dx ; y' = m12 x + m22 y + dy
+            B = tuple(tuple(sum(R[i][k] * A[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+            tx, ty = t["dx"] - px, t["dy"] - py
+            t["m11"], t["m21"], t["m12"], t["m22"] = B[0][0], B[0][1], B[1][0], B[1][1]
+            t["dx"] = R[0][0] * tx + R[0][1] * ty + px
+            t["dy"] = R[1][0] * tx + R[1][1] * ty + py
+        n += 1
+    write_chunks(out, chunks)
+    return dict(out=str(Path(out).resolve()), shapes_rotated=n, degrees_ccw=degrees_ccw, about=[round(cx, 3), round(cy, 3)])

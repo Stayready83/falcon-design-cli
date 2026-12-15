@@ -318,6 +318,23 @@ def parser():
     s.add_argument("dx", type=float)
     s.add_argument("dy", type=float)
     s.add_argument("--out")
+    s = c.add_parser("project-rotate", help="Rotate every shape in a .fds by DEG counter-clockwise (as seen on screen) about the design centre")
+    s.add_argument("path")
+    s.add_argument("degrees", type=float)
+    s.add_argument("--about", type=float, nargs=2, metavar=("X", "Y"), help="pivot in ruler mm (default: design centre)")
+    s.add_argument("--out")
+    s = c.add_parser("align-dots", help="Write a scratch project of 3 tiny dots on a circle to Frame against a real object")
+    s.add_argument("base", help="any .fds with a fill layer and a rectangle to copy from")
+    s.add_argument("out")
+    s.add_argument("--center", type=float, nargs=2, required=True, metavar=("X", "Y"), help="object centre, ruler mm (+y up)")
+    s.add_argument("--diameter", type=float, required=True, help="object diameter in mm")
+    s.add_argument("--angles", type=float, nargs="+", default=[90, 180, 0], help="dot angles in degrees (default top, left, right)")
+    s.add_argument("--size", type=float, default=0.6)
+    s = c.add_parser("align-place", help="Centre a design on the aligned object from align-dots (writes in place unless --out)")
+    s.add_argument("design")
+    s.add_argument("align_json")
+    s.add_argument("--shift", type=float, nargs=2, default=[0.0, 0.0], metavar=("DX", "DY"), help="fine correction, ruler mm")
+    s.add_argument("--out")
     s = c.add_parser("log", help="Tail Falcon's own log (redacted). --uploads checks for jobs sent to the laser")
     s.add_argument("--lines", type=int, default=30)
     s.add_argument("--grep")
@@ -357,6 +374,12 @@ def run(args):
         return _run_script(args)
     if args.command == "project-move":
         return fds.translate(args.path, args.out or args.path, args.dx, args.dy)
+    if args.command == "project-rotate":
+        return fds.rotate(args.path, args.out or args.path, args.degrees, tuple(args.about) if args.about else None)
+    if args.command == "align-dots":
+        return fds.make_align_dots(args.base, args.out, tuple(args.center), args.diameter, tuple(args.angles), args.size)
+    if args.command == "align-place":
+        return fds.align_place(args.design, args.align_json, args.out, tuple(args.shift))
     if args.command == "log":
         from . import fast
         lines = fast.log_tail(args.lines, args.grep, args.minutes)
